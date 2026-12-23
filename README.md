@@ -18,8 +18,9 @@ Built with Electron, React, TypeScript, Zustand, Tailwind CSS v4, and `better-sq
 - **Managed library.** The Downloads page separates active work, failures, and reciters with
   audio on device. Refresh Library reconciles SQLite against the filesystem. Delete actions
   require confirmation.
-- **Silent auto-updates.** Updates check and download on launch and every six hours. A banner
+- **Automatic updates.** Updates check and download on launch and every six hours. A banner
   appears only when an update is ready to restart; ignored updates install on the next quit.
+  On a Linux `.deb` install the system asks for the user's password when the update installs.
 - **Privacy-safe diagnostics.** Settings › Support exports a JSON report that redacts URLs,
   credentials, secrets, and local paths.
 
@@ -64,6 +65,18 @@ npm run build:linux  # Linux AppImage + deb
 
 macOS local builds skip notarization; CI notarizes tagged releases. Windows builds are
 unsigned unless signing credentials are provided.
+
+### Linux packages
+
+- **`.deb`** (`qurandesk_x.y.z_amd64.deb`) is the recommended download for Debian and Ubuntu:
+  it installs with a double-click and needs nothing else.
+- **AppImage** (`qurandesk-x.y.z.AppImage`) is for other distributions. It needs FUSE 2, which
+  Ubuntu 22.04 and later do not ship, so there it does nothing when double-clicked until
+  `sudo apt install libfuse2t64` is run (`libfuse2` before Ubuntu 24.04).
+
+Both are listed in `latest-linux.yml`, so both auto-update. An AppImage replaces itself
+silently; a `.deb` install is updated with `dpkg`, so the user is asked for their password
+when the update installs.
 
 ## Releasing
 
