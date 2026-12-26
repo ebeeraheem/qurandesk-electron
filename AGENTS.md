@@ -124,6 +124,11 @@ Do not modify `package-lock.json` unless dependencies or package metadata intent
 Packaging and release commands can be slow, platform-specific, and may require signing
 credentials; run them only when the task calls for packaging validation.
 
+Every release needs notes. Before `npm version`, add a `## x.y.z` section to `CHANGELOG.md`
+describing what changed for users, in plain language; leave out refactors, tooling and CI
+changes. The release workflow publishes that section as the GitHub release notes, and both
+`npm version` and the workflow fail when it is missing. See "Releasing" in `README.md`.
+
 ## Verification Checklist
 
 - Pure documentation/configuration change: inspect the diff and run the relevant parser or

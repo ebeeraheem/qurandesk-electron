@@ -17,6 +17,8 @@
     "build": "npm run typecheck && electron-vite build",
     "postinstall": "electron-builder install-app-deps",
     "icons": "node scripts/build-icons.mjs",
+    "release-notes": "node scripts/release-notes.mjs",
+    "preversion": "node scripts/release-notes.mjs",
     "build:unpack": "npm run build && electron-builder --dir",
     "build:win": "npm run build && electron-builder --win",
     "build:mac": "npm run build && electron-builder --mac --arm64",

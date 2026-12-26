@@ -89,6 +89,11 @@ GitHub Release. Published releases are consumed by `electron-updater`.
 > and `package.json` must agree, or the build ships assets carrying the wrong version and
 > auto-update breaks. CI enforces this with a guard step that fails the release on a mismatch.
 
+Every release has notes. They live in [CHANGELOG.md](./CHANGELOG.md), one `## x.y.z` section
+per version, written for users rather than developers: what changed in the app, not which files
+or tooling changed. The workflow publishes that section as the release's notes on GitHub.
+`npm version` and the workflow both refuse a version that has no section.
+
 Use `npm version` so the bump, commit, and tag are always in sync:
 
 ```sh
@@ -96,19 +101,22 @@ Use `npm version` so the bump, commit, and tag are always in sync:
 git checkout main && git pull
 npm run typecheck && npm run lint && npm run build:unpack
 
-# 2. Bump package.json, commit, and create the matching tag in one step.
+# 2. Add a "## x.y.z" section to CHANGELOG.md and commit it.
+npm run release-notes -- x.y.z   # prints the notes that will be published
+
+# 3. Bump package.json, commit, and create the matching tag in one step.
 #    Pass the explicit version to release.
 npm version x.y.z -m "release: v%s"
 
-# 3. Push the commit and the tag.
+# 4. Push the commit and the tag.
 git push --follow-tags
 ```
 
 Then:
 
-4. Watch the **Release** workflow succeed for all three OSes.
-5. Open the generated **draft** release, verify every asset is named with the new version and
-   the `latest*.yml` files are present, then publish it.
+5. Watch the **Release** workflow succeed for all three OSes.
+6. Open the generated **draft** release, verify every asset is named with the new version, the
+   `latest*.yml` files are present and the notes read correctly, then publish it.
 
 Never create a `v*` tag by hand without bumping `package.json` first — that is exactly what
 the guard step prevents.
