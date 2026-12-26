@@ -2,6 +2,16 @@ import { useEffect, useRef } from 'react'
 import { handleEnded, maybePersist, persistNow, setAudioElement, togglePlay } from '../audioEngine'
 import { usePlayerStore } from '../stores/player'
 
+/** Input types that take no typed text, so Space is free for the shortcut. */
+const NON_TEXT_INPUT_TYPES = new Set(['range', 'checkbox', 'radio', 'button', 'submit', 'reset'])
+
+/** True when the key event's target is somewhere the user types text. */
+function isTextEntry(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  if (target instanceof HTMLInputElement) return !NON_TEXT_INPUT_TYPES.has(target.type)
+  return target instanceof HTMLTextAreaElement || target.isContentEditable
+}
+
 /**
  * Mounts a single hidden `<audio>` element at the app root and binds its
  * events back into the player store + persistence.
@@ -21,29 +31,24 @@ export default function AudioEngine(): React.JSX.Element {
     return () => window.removeEventListener('beforeunload', onUnload)
   }, [])
 
-  // Global shortcut: Space toggles play/pause when a track is loaded.
+  // Global shortcut: Space toggles play/pause when a track is loaded, wherever
+  // the focus is. A surah row, like any button, keeps focus after a click, so
+  // leaving Space to the focused control would replay that row instead.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.code !== 'Space') return
 
-      // Don't hijack typing or the native activation of focused controls
-      // (buttons, the seek slider, etc.).
-      const el = e.target as HTMLElement | null
-      const tag = el?.tagName
-      if (
-        tag === 'INPUT' ||
-        tag === 'TEXTAREA' ||
-        tag === 'SELECT' ||
-        tag === 'BUTTON' ||
-        el?.isContentEditable
-      ) {
-        return
-      }
+      // Typing a space (the reciter search) and answering an open confirmation
+      // dialog keep their native behaviour.
+      if (isTextEntry(e.target)) return
+      if (document.querySelector('[role="alertdialog"]')) return
 
       // Only act when a track is actually loaded.
       if (!usePlayerStore.getState().current) return
 
-      e.preventDefault() // stop the page from scrolling on Space
+      // Stops the focused control from being clicked and the page from scrolling.
+      e.preventDefault()
+      if (e.repeat) return // holding the key down toggles once
       togglePlay()
     }
     globalThis.addEventListener('keydown', onKeyDown)
